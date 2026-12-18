@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GH-900 GitHub Foundations Practice Exam</title>
+<meta name="claude:search" content="A timed multiple-choice practice exam for the GitHub Foundations (GH-900) certification. Take a 65-question, 100-minute mock exam weighted by the seven official domains, or practise one domain at a time with instant feedback. Shows a domain-by-domain score report with explanations. Also known as a GitHub Foundations mock test or quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d0d7de;--accent:#0969da;--accent-ink:#fff;--ok:#1a7f37;--okbg:#dafbe1;--bad:#cf222e;--badbg:#ffebe9;--warn:#9a6700;--warnbg:#fff8c5;--sel:#ddf4ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8d96a0;--line:#30363d;--accent:#4493f8;--accent-ink:#0d1117;--ok:#3fb950;--okbg:#12261e;--bad:#f85149;--badbg:#2d1214;--warn:#d29922;--warnbg:#272115;--sel:#112a45}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code{font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(127,127,127,.18);padding:.1em .35em;border-radius:5px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<style>
+h1{font-size:28px;margin:8px 0 4px}
+h2{font-size:20px;margin:28px 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{background:var(--warnbg);border:1px solid var(--warn);color:var(--ink);border-radius:8px;padding:10px 14px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+</style>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.timer{font:700 20px ui-monospace,Menlo,monospace}
+.timer.low{color:var(--bad)}
+.layout{display:grid;grid-template-columns:1fr 220px;gap:16px}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.qtext{font-size:18px;font-weight:600;margin:10px 0 14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{background:var(--sel);border-color:var(--accent)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.opt input{margin-top:5px}
+.opt.locked{cursor:default}
+.explain{margin-top:12px;padding:12px;border-radius:8px;background:var(--okbg);border:1px solid var(--ok);font-size:15px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.nav button{padding:6px 0;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
+.nav button.done{background:var(--sel);border-color:var(--accent)}
+.nav button.flag{box-shadow:inset 0 -3px 0 var(--warn)}
+.nav button.cur{outline:2px solid var(--accent)}
+.nav button.ok{background:var(--okbg);border-color:var(--ok)}
+.nav button.no{background:var(--badbg);border-color:var(--bad)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;min-width:120px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.good>i{background:var(--ok)}
+.bar.low>i{background:var(--bad)}
+.big{font-size:44px;font-weight:700;line-height:1}
+.rev{margin-bottom:12px}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.no{background:var(--badbg);color:var(--bad)}
+</style>
+
+<script>
+/* ---------- Question bank ----------
+   q(domain, text, options, nCorrect, explanation)
+   The first nCorrect options are the correct ones; options are shuffled at run time. */
+const BANK=[];
+function q(d,t,o,n,e){BANK.push({d:d,t:t,o:o,n:n,e:e});}
+function hq(d,t,o,n,e){BANK.push({d:d,t:t,o:o,n:n,e:e,h:true});}  /* extra-hard scenario questions */
+
+/* Domain 1: Git and GitHub basics */
+q(1,"What is the main characteristic of a distributed version control system such as Git?",["Every contributor has a full local copy of the repository, including its history","All history lives only on one central server","Developers can only edit files while connected to the network","Each file must be locked before it can be edited"],1,"In a DVCS every clone is a complete repository, so you can commit, branch and read history offline, then synchronise with remotes.");
+q(1,"Which statement best describes Git and GitHub?",["Git is the version control system; GitHub is a hosting platform built around Git repositories","GitHub is the version control system; Git is a hosting platform","They are the same product","Git is a cloud service; GitHub is a desktop client"],1,"Git is the open-source VCS. GitHub adds hosting, collaboration, automation and security on top of it.");
+q(1,"Which command creates a local copy of an existing remote repository?",["git clone","git init","git add","git stash"],1,"`git clone` downloads the repository with its full history and sets up a remote named origin.");
+q(1,"What does `git init` do?",["Creates a new, empty Git repository in the current folder","Downloads a remote repository","Stages every modified file","Uploads commits to GitHub"],1,"`git init` starts a new local repository by creating the hidden .git folder.");
+q(1,"Which command moves changes into the staging area?",["git add","git commit","git push","git fetch"],1,"`git add` stages changes so they are included in the next commit.");
+q(1,"What does `git commit` do?",["Records the staged changes as a snapshot in the local repository","Uploads local commits to the remote","Downloads changes from the remote","Creates a new remote"],1,"A commit saves a snapshot locally. Nothing reaches GitHub until you push.");
+q(1,"Which command uploads your local commits to a remote repository?",["git push","git pull","git clone","git status"],1,"`git push` sends commits from your local branch to the remote branch.");
+q(1,"What is the difference between `git fetch` and `git pull`?",["fetch downloads remote changes without merging; pull fetches and then merges them","fetch merges changes; pull only downloads","They are identical","fetch uploads your commits; pull deletes branches"],1,"`git pull` is effectively `git fetch` followed by a merge.");
+q(1,"What is a branch in Git?",["A lightweight, movable pointer to a line of commits that lets you work in isolation","A complete separate copy of the repository on the server","A read-only backup","A permanent label for a release"],1,"Branches let you develop features or fixes without touching the main line of work.");
+q(1,"In Git terminology, what is a remote?",["A named reference to another copy of the repository, usually hosted elsewhere","A backup stored in a secure location","A branch that cannot be changed","A private fork"],1,"Remotes (such as origin) point to other repositories you synchronise with.");
+q(1,"What is the conventional name of the remote created when you clone a repository?",["origin","upstream","master","remote1"],1,"Git names the cloned-from remote origin by default. Upstream is conventionally the original repo of a fork.");
+q(1,"What is the default branch name for a new repository created on GitHub?",["main","master","trunk","develop"],1,"GitHub uses main by default for new repositories (it can be changed).");
+q(1,"Which command shows which files are modified, staged or untracked?",["git status","git log","git diff --stat only","git remote"],1,"`git status` summarises the state of your working directory and staging area.");
+q(1,"Which command lists the commit history?",["git log","git status","git stash","git reset"],1,"`git log` shows commits, authors, dates and messages.");
+q(1,"What does `git merge` do?",["Combines the changes from another branch into the current branch","Deletes a branch","Creates a tag","Downloads a repository"],1,"Merging integrates histories. If both sides changed the same lines you must resolve a conflict.");
+q(1,"When does a merge conflict occur?",["When two branches changed the same part of a file and Git cannot combine them automatically","Whenever two people commit on the same day","When a repository is larger than 1 GB","When a branch name contains a slash"],1,"Git marks the conflicting sections and asks you to choose the final content.");
+q(1,"Which sequence matches the GitHub flow?",["Create a branch, commit changes, open a pull request, review, merge","Merge, review, open a pull request, create a branch","Commit to main, tag, delete the branch, open an issue","Fork, delete, clone, merge"],1,"GitHub flow is a lightweight branch-based workflow: branch, change, PR, review, merge, deploy.");
+q(1,"What is the GitHub CLI?",["A command-line tool (gh) for working with issues, pull requests and repositories from a terminal","A graphical Git client","A cloud development environment","An IDE plugin for Copilot"],1,"The GitHub CLI brings GitHub features to the command line.");
+q(1,"Which GitHub CLI command opens a pull request from your current branch?",["gh pr create","gh issue merge","gh repo push","git pr open"],1,"`gh pr create` starts a pull request. Git itself has no pull request command.");
+q(1,"What is the main benefit of authenticating to GitHub with an SSH key?",["Secure authentication for Git operations without typing a password each time","It encrypts the repository contents at rest","It replaces two-factor authentication","It grants admin permissions"],1,"SSH keys prove your identity to GitHub using public-key cryptography.");
+q(1,"What is a deploy key?",["An SSH key that grants access to a single repository, often used by servers or CI","A key that unlocks every repository in an organization","A token used to sign commits","A password for GitHub Pages"],1,"Deploy keys are repository-scoped SSH keys, read-only by default.");
+q(1,"Password authentication for Git over HTTPS is no longer supported. What can you use instead?",["A personal access token (or SSH, or a credential manager)","Your recovery codes","Your email address","A gist ID"],1,"Use a personal access token over HTTPS, or switch to SSH.");
+q(1,"What is an advantage of a fine-grained personal access token over a classic token?",["It can be limited to selected repositories with specific permissions","It never expires","It automatically bypasses SSO","It grants access to every repository by default"],1,"Fine-grained tokens follow least privilege: scoped to chosen repos and permissions.");
+q(1,"Which type of GitHub account groups people and repositories with shared ownership, teams and roles?",["Organization","Personal account","Gist account","Deploy account"],1,"Organizations support teams, roles and centralised management. Individuals use personal accounts.");
+q(1,"Which deployment options exist for GitHub Enterprise?",["GitHub Enterprise Cloud (hosted by GitHub) and GitHub Enterprise Server (self-hosted)","Only cloud","Only self-hosted","GitHub Free and GitHub Pro"],1,"Enterprise Cloud is hosted by GitHub; Enterprise Server runs on your own infrastructure.");
+q(1,"Which statement about the GitHub Free plan for personal accounts is correct?",["It includes unlimited public and private repositories","It only allows public repositories","It requires a credit card","It does not include Issues"],1,"Free accounts can create unlimited public and private repos (with some feature limits on private ones).");
+q(1,"What is GitHub Desktop?",["A graphical application for common Git and GitHub tasks without the command line","A command-line tool","A browser-based code editor","A mobile app"],1,"GitHub Desktop simplifies cloning, committing, branching and pushing with a GUI.");
+q(1,"Which task can you do in GitHub Mobile?",["Manage and triage notifications and review or merge pull requests","Install self-hosted runners","Configure SAML single sign-on","Run git rebase in a terminal"],1,"GitHub Mobile focuses on notifications, issues, PRs and approving sign-ins.");
+q(1,"Which Markdown produces bold text?",["**text**","*text*","#text#","~~text~~"],1,"Double asterisks make bold, single asterisks italic, double tildes strikethrough.");
+q(1,"Which Markdown creates a hyperlink?",["[GitHub](https://github.com)","(GitHub)[https://github.com]","<<GitHub>>https://github.com","{GitHub}(https://github.com)"],1,"Link syntax is [text](url).");
+q(1,"Which GitHub Flavored Markdown creates an unchecked task list item?",["- [ ] Write tests","- (x) Write tests","* {} Write tests","[] - Write tests"],1,"Use `- [ ]` for open items and `- [x]` for completed ones.");
+q(1,"How do you create a fenced code block in Markdown?",["Wrap the code in three backticks on lines above and below","Indent with a tab character only","Wrap it in <<< >>>","Use three asterisks"],1,"Triple backticks create a fenced block, optionally followed by a language name for highlighting.");
+q(1,"How do you display a literal asterisk in Markdown?",["Escape it with a backslash, like \\*","Type it normally; it always displays","Wrap it in double quotes","Use ## before it"],1,"A backslash escapes Markdown special characters.");
+q(1,"What do slash commands do in GitHub comment boxes?",["Typing / opens a menu of shortcuts to insert items such as tables, code blocks or templates","They run Git commands on the server","They merge the pull request","They switch repositories"],1,"Slash commands are a quick way to insert common formatting and content.");
+q(1,"How can you add an image to an issue comment?",["Drag and drop or paste it into the comment box","Commit it to main first","Email it to GitHub","Images cannot be attached"],1,"GitHub uploads the file and inserts Markdown for you.");
+q(1,"What happens when you type `@username` in an issue comment?",["That user is mentioned and notified","The issue is assigned to them","Their permissions change","Nothing; it is plain text"],1,"Mentions notify people (and `@org/team` notifies a team).");
+q(1,"What does typing `#45` in a comment do?",["Links to issue or pull request 45 and creates a cross-reference","Adds 45 labels","Mentions user 45","Closes issue 45"],1,"GitHub autolinks issue and PR numbers.");
+q(1,"A Markdown renderer cannot produce the layout you need on a GitHub page. What is a common solution?",["Embed HTML directly in the Markdown (supported tags are rendered)","Convert the page to PDF","Rename the file to .txt","Move the content to a wiki"],1,"Markdown allows inline HTML; GitHub sanitises it and supports a subset of elements.");
+q(1,"How do you create a profile README that appears on your GitHub profile?",["Create a public repository named exactly your username and add README.md","Create a gist called profile","Fork github/profile","Edit only your bio"],1,"A repo with the same name as your username shows its README on your profile.");
+q(1,"Which activity counts as a contribution on your profile graph?",["Opening an issue or pull request","Starring a repository","Following a user","Watching a repository"],1,"Commits (to the default branch with a linked email), PRs, issues, reviews and discussions count. Stars, follows and watches do not.");
+q(1,"Why might commits not appear on your contribution graph?",["The commit email is not linked to your account, or the commits are not on the default branch","The commit message was too long","You used a dark theme","The repo has no README"],1,"Commits count only if the author email is verified on your account and the commit is on the default branch (or merged into it).");
+
+/* Domain 2: Work with repositories */
+q(2,"Where is a repository's README displayed?",["On the repository's main page below the file list","Only in the wiki","Only in Releases","In the Actions tab"],1,"README files are rendered on the repo landing page.");
+q(2,"Which repository visibility option is available with GitHub Enterprise and visible to members of the enterprise?",["Internal","Public","Private","Hidden"],1,"Internal repositories are visible to all enterprise members but not the public.");
+q(2,"What is a benefit of a template repository?",["Others can generate a new repository with the same files and structure without carrying the commit history","It forks every branch and all history","It makes the repository read-only","It publishes the repo to Pages"],1,"Use this template creates a fresh repo; a fork keeps the link and history.");
+q(2,"How are GitHub Releases related to Git tags?",["A release is built on a Git tag and can add notes and downloadable assets","Releases are unrelated to tags","Tags are created from releases","Releases only exist in Packages"],1,"Releases package a tagged point in history with notes and binaries.");
+q(2,"What is a Git tag typically used for?",["Marking a specific commit, such as a version release","Creating an issue label","Naming a team","Deleting history"],1,"Tags are named pointers to commits, often v1.0.0 style versions.");
+q(2,"What is GitHub Packages?",["A hosting service for packages and container images (npm, Maven, NuGet, RubyGems, Docker)","A tool that zips repositories","A sponsorship feature","A replacement for Git LFS"],1,"GitHub Packages lets you publish and consume packages alongside your code.");
+q(2,"What is the difference between starring and watching a repository?",["Starring bookmarks or shows appreciation; watching controls which notifications you receive","Starring gives write access; watching gives read access","They are identical","Watching forks the repository"],1,"Stars are bookmarks; watch settings drive notifications.");
+q(2,"Which repository tab shows contributors, traffic, commit activity and the dependency graph?",["Insights","Wiki","Projects","Actions"],1,"Insights provides pulse, contributors, traffic, commits, code frequency, dependency graph, network and forks.");
+q(2,"Which are ways to clone a repository from GitHub? (Select 2)",["Using the HTTPS URL","Using the SSH URL","Using an FTP URL","Using a Bluetooth link"],2,"You can clone with HTTPS, SSH or the GitHub CLI.");
+q(2,"What does a .gitignore file do?",["Tells Git which files or patterns to leave untracked","Deletes files from the remote","Encrypts files","Locks a branch"],1,"It stops matching untracked files from being added. Already-tracked files stay tracked.");
+q(2,"What legally applies to a public repository that has no license?",["Default copyright applies: others have no right to reuse, modify or distribute the code","It is automatically MIT licensed","It becomes public domain","GitHub applies the GPL"],1,"Without a license, all rights are reserved even though others can view and fork on GitHub.");
+q(2,"Where can you place default community health files (for example CONTRIBUTING.md) so they apply to all repositories in an organization?",["In a public repository named .github","In a repository named community","In the wiki","In Settings > Pages"],1,"Default community health files in the .github repo are used by repos that lack their own.");
+q(2,"What happens when you archive a repository?",["It becomes read-only, with no new commits, issues or pull requests","It is deleted after 30 days","It becomes private","Its forks are deleted"],1,"Archiving preserves the repo but marks it read-only.");
+q(2,"What do repository topics do?",["Label a repository so people can discover it through topic pages and search","Control permissions","Define branch rules","Create releases"],1,"Topics improve discoverability.");
+q(2,"Where do you opt in to GitHub beta features?",["Feature preview in your profile menu","Repository Settings > Danger Zone","Organization billing","GitHub Marketplace"],1,"Feature preview lists features you can enable early.");
+q(2,"What happens to links to a repository after you rename it?",["GitHub redirects web and Git traffic from the old name","All links break immediately","Forks are deleted","Stars reset"],1,"Redirects remain unless a new repository takes the old name.");
+q(2,"How can you add a file to a repository from github.com without cloning it?",["Add file > Create new file or Upload files","Only via the CLI","You cannot","Through the Marketplace"],1,"The web UI can create, edit and upload files and commit them.");
+q(2,"What is the role of the default branch?",["It is shown by default and is the default base branch for pull requests","It is the only branch that can be deleted","It stores issues","It is always protected"],1,"It is the branch GitHub treats as the repo's main line.");
+q(2,"Which Settings area contains actions such as Transfer, Archive, Change visibility and Delete this repository?",["Danger Zone","General > Features","Pages","Webhooks"],1,"The Danger Zone holds sensitive and destructive repository actions.");
+q(2,"Which repository can you create to have a README shown on your personal profile?",["A repository whose name matches your username","A repository named profile","A repository named .github-profile","A gist"],1,"The special username/username repository powers the profile README.");
+
+/* Domain 3: Collaborate using GitHub */
+q(3,"What is the difference between an issue, a discussion and a pull request?",["Issues track work, bugs and suggestions; discussions are open conversations; pull requests propose and review code changes","Issues merge code; discussions track tasks; pull requests hold chat","They are the same feature","Pull requests are only for wikis"],1,"Issues = actionable tracking, Discussions = broader conversation, PRs = code review and merge.");
+q(3,"Where are issue templates stored?",["In the .github/ISSUE_TEMPLATE folder","In the wiki","In Settings > Pages","In .gitignore"],1,"Templates and issue forms live under .github/ISSUE_TEMPLATE.");
+q(3,"Which format defines issue forms?",["YAML files in .github/ISSUE_TEMPLATE","JSON files in Settings","Plain text in the wiki","XML in Packages"],1,"Issue forms are YAML and give structured fields.");
+q(3,"Your team receives bug reports without enough detail. What is the best fix?",["Add an issue template or form that asks for reproduction steps, environment and logs","Disable issues","Add a stricter license","Require two reviewers on issues"],1,"Templates standardise reports and prompt for the information needed to diagnose bugs.");
+q(3,"Which text in a pull request description automatically closes issue 12 when the PR is merged into the default branch?",["Closes #12","See #12","Related to #12","Issue twelve"],1,"Keywords such as close, fix and resolve followed by the issue number create a closing link.");
+q(3,"Besides keywords, how else can you link a pull request to an issue?",["Use the Development section in the sidebar","Rename the branch to the issue title","Add the issue to a gist","Pin the issue"],1,"The Development sidebar links PRs, and issues can also create branches.");
+q(3,"How many issues can be pinned to a repository?",["Up to 3","Up to 10","Unlimited","Only 1"],1,"Pinned issues appear at the top of the Issues tab, maximum of three.");
+q(3,"What is a draft pull request?",["A PR marked not ready for review that cannot be merged until marked ready","A PR visible only to you","A PR from a fork","A PR that merges automatically"],1,"Draft PRs signal work in progress.");
+q(3,"Which are merge options for a pull request? (Select 3)",["Create a merge commit","Squash and merge","Rebase and merge","Force push to main"],3,"Repos can enable any combination of merge commit, squash and rebase merging.");
+q(3,"What does Squash and merge do?",["Combines all commits in the PR into one commit on the base branch","Keeps every commit plus a merge commit","Deletes the PR branch history on the remote","Rebases without merging"],1,"Squash produces a single commit on the target branch.");
+q(3,"Which review outcomes can a reviewer submit? (Select 3)",["Comment","Approve","Request changes","Force merge"],3,"Reviews can be a comment, approval or a request for changes.");
+q(3,"What is a suggested change in a pull request review?",["A comment with proposed code the author can apply as a commit with one click","A forced commit by the reviewer","A new branch","An issue template"],1,"Suggestions speed up small fixes such as typos.");
+q(3,"Where do you place a pull request template?",["In .github/pull_request_template.md (or the repo root or docs folder)","In Settings > Pages","In the wiki home page","In the Actions tab"],1,"A template pre-fills new PR descriptions.");
+q(3,"A CODEOWNERS file does what?",["Defines users or teams automatically requested for review when matching files change","Lists who can fork the repo","Sets branch names","Stores secrets"],1,"With branch protection requiring code owner review, their approval becomes mandatory.");
+q(3,"In a pull request, what do the base and compare branches represent?",["Base is the branch you merge into; compare holds the changes","Base is your fork; compare is the wiki","Both must be main","Base is the oldest commit"],1,"The comparison shows what will change in base if the PR is merged.");
+q(3,"Can you add commits to a pull request after it is opened?",["Yes: push more commits to the compare branch and the PR updates","No: you must open a new PR","Only an admin can","Only using the GitHub CLI"],1,"The PR tracks the branch, so new commits appear automatically.");
+q(3,"In a Q&A-style discussion, how do you show which reply solved the question?",["Mark it as the answer","Pin the discussion","Convert it to a release","Add a milestone"],1,"Marking an answer highlights it at the top.");
+q(3,"A discussion turns into actionable work. What can you do?",["Convert the discussion to an issue","Merge the discussion","Fork the discussion","Tag it as a release"],1,"Discussions can be converted into issues.");
+q(3,"Where do you triage, filter and mark notifications as done?",["The notifications inbox","The wiki","Insights","Packages"],1,"The inbox supports filters, saved views and Done.");
+q(3,"Which watch setting notifies you only when you participate or are @mentioned?",["Participating and @mentions","All Activity","Ignore","Releases only"],1,"It reduces noise to conversations involving you.");
+q(3,"What is true of a secret gist?",["It is not listed publicly, but anyone with the URL can view it","It is private and encrypted","Only you can open it","It cannot be edited"],1,"Secret is not the same as private.");
+q(3,"Every gist is secretly a small Git repository behind the scenes. Which of these can you therefore do with a gist?",["Clone it to your computer and fork it, like a normal repo","Turn on branch protection rules","Add GitHub Actions secrets to it","Assign it to an organization team"],1,"Because a gist is a Git repository, it keeps a version history and can be cloned with Git and forked. It does not have repo features such as branch protection, Actions secrets or team access.");
+q(3,"What is a GitHub Wiki?",["A per-repository documentation space that is itself a Git repository","A Marketplace page","A Pages theme","A type of Project"],1,"Wikis let communities write docs separate from the main code history.");
+q(3,"What does GitHub Pages host?",["Static websites served from a repository","Dynamic server-side apps with databases","Docker containers","Private chat servers"],1,"Pages publishes HTML, CSS and JavaScript, optionally built with Jekyll or an Actions workflow.");
+q(3,"What is the default URL for a user site created from a repo named username.github.io?",["https://username.github.io","https://github.com/username/pages","https://pages.github.com/username","https://username.github.com/pages"],1,"User sites are served at https://<username>.github.io.");
+q(3,"What are saved replies?",["Reusable text snippets you can insert into comments","Auto-merge rules","Draft pull requests","Cached builds"],1,"Saved replies save time on common responses.");
+
+/* Domain 4: Modern development practices */
+q(4,"What is GitHub Actions?",["A CI/CD and automation platform that runs workflows in response to events","A code editor","A package manager","A Copilot extension only"],1,"Actions automates build, test, deploy and other repository tasks.");
+q(4,"Where are workflow files stored?",[".github/workflows as YAML files","Settings > Actions as JSON","The wiki","The docs folder only"],1,"Each workflow is a YAML file under .github/workflows.");
+q(4,"Which describes the structure of a workflow?",["A workflow contains jobs; jobs contain steps; steps run commands or actions","A workflow contains actions; actions contain jobs","Steps contain jobs","Runners contain workflows"],1,"Workflow > jobs > steps. Jobs run on runners.");
+q(4,"Which can trigger a workflow? (Select 3)",["push","schedule (cron)","workflow_dispatch (manual run)","A user viewing a page in the repo"],3,"Events include Git activity, issue activity, schedules and manual dispatch. Viewing a page is not an event.");
+q(4,"What is a runner?",["A server that executes the jobs in a workflow","A workflow file","A secret store","A Marketplace listing"],1,"Runners can be GitHub-hosted or self-hosted.");
+q(4,"What is a benefit of a self-hosted runner?",["You control the hardware, software and network environment","GitHub maintains it for you","It is always free","It runs without internet access to GitHub"],1,"Self-hosted runners suit custom hardware or private network access, but you maintain them.");
+q(4,"How should you provide an API key to a workflow?",["Store it as an encrypted secret and reference it as ${{ secrets.NAME }}","Hard-code it in the YAML","Put it in the README","Commit a .env file"],1,"Secrets are encrypted and masked in logs.");
+q(4,"What does `uses: actions/checkout@v4` do in a workflow step?",["Runs a reusable action that checks out your repository on the runner","Creates a branch","Deploys to Pages","Merges the PR"],1,"The uses keyword runs a prebuilt action.");
+q(4,"Which types of custom actions can you build?",["Docker container, JavaScript and composite actions","Only JavaScript","Only Docker","Python and Java only"],1,"GitHub supports container, JavaScript and composite actions.");
+q(4,"What is GitHub Copilot?",["An AI assistant that suggests code, answers questions and can work as an agent in IDEs and on GitHub","A CI runner","A package registry","A static analysis scanner"],1,"Copilot offers completions, chat, agent mode and more.");
+q(4,"Which IDEs support GitHub Copilot? (Select 3)",["Visual Studio Code","JetBrains IDEs","Xcode","Microsoft Word"],3,"Copilot also supports Visual Studio, Eclipse and Neovim.");
+q(4,"Which is a valid way to get an inline suggestion from Copilot?",["Write code or a comment, wait for the suggestion, and press Tab to accept","Run git copilot suggest","Email a prompt to GitHub","Edit the wiki"],1,"Inline suggestions appear as you type and are accepted with Tab.");
+q(4,"Which of these can Copilot Chat help with?",["Explaining code, suggesting fixes and generating tests","Provisioning enterprise licenses","Replacing branch protection","Changing billing plans"],1,"Chat is a conversational assistant for code tasks.");
+q(4,"What does the Copilot coding agent do when you assign it an issue?",["Works asynchronously in the cloud and opens a pull request for you to review","Merges straight to main without review","Deletes the issue","Only autocompletes the next line"],1,"The agent proposes changes through a PR, keeping a human in the loop.");
+q(4,"Which Copilot plans are designed for organizations?",["Copilot Business and Copilot Enterprise","Copilot Free","Copilot Pro","Copilot Student"],1,"Individuals use Free, Pro or Pro+. Organizations use Business or Enterprise.");
+q(4,"Which control lets admins stop Copilot from using certain files?",["Content exclusion","Dependabot","CODEOWNERS","Branch protection"],1,"Content exclusion keeps specified paths out of Copilot's context.");
+q(4,"What does the setting about suggestions matching public code let you do?",["Block suggestions that closely match public code","Make the repo public","Disable chat","Update dependencies"],1,"It reduces the chance of receiving suggestions that match public code.");
+q(4,"What is a GitHub Codespace?",["A cloud-hosted development environment configured for your repository","A local VM manager","A Pages theme","A wiki template"],1,"Codespaces gives you a ready-to-code environment in the browser or VS Code.");
+q(4,"Which file customises the environment of a codespace?",[".devcontainer/devcontainer.json","codespace.yml","package.json only","A wiki page"],1,"The dev container configuration defines image, extensions, ports and setup.");
+q(4,"By default, what happens to a stopped codespace that stays inactive?",["It is automatically deleted after 30 days (configurable)","It is kept forever","It is deleted after one hour","It becomes a repository"],1,"The retention period defaults to 30 days; you can shorten it.");
+q(4,"What is the default idle timeout for a codespace?",["30 minutes","5 minutes","24 hours","It never times out"],1,"Idle codespaces stop after 30 minutes by default; you can change it.");
+q(4,"What happens if you lose internet connectivity while using a codespace?",["You cannot edit until the connection returns, because the environment is remote","Everything runs locally","The codespace is deleted","It switches to github.dev"],1,"Codespaces run remotely, so you need a connection to interact with them.");
+q(4,"How do you open github.dev for a repository?",["Press the . (period) key on the repository page","Run gh dev","Click Pages","Create a gist"],1,"github.dev is a lightweight web editor. You can also replace github.com with github.dev in the URL.");
+q(4,"What is a limitation of github.dev compared with Codespaces?",["No terminal, so you cannot run or build code","It requires GitHub Enterprise","It cannot edit files","It works only on mobile"],1,"github.dev edits and commits files but does not provide a full compute environment.");
+q(4,"How can you personalise every new codespace, for example with shell aliases?",["Use a dotfiles repository","Edit the Danger Zone","Change billing settings","Add repository topics"],1,"Codespaces can install your dotfiles repo automatically.");
+
+/* Domain 5: Manage projects */
+q(5,"Which views can you create in a GitHub Project? (Select 3)",["Table","Board","Roadmap","Gantt chart"],3,"Projects offer table, board (Kanban) and roadmap layouts.");
+q(5,"Which field type lets you create a Priority grouping such as High, Medium, Low?",["Single select","Issue","Iteration","Date"],1,"Single select fields hold a fixed list of options.");
+q(5,"What does an iteration field help you do?",["Group items into repeating blocks of time, such as sprints","Automate merges","Change repository history","Set permissions"],1,"Iterations organise work into time-boxed phases.");
+q(5,"What is the easiest way to add automation to a project, for example set Status when an item closes?",["Built-in project workflows","Writing a cron job outside GitHub","It is not possible","Using gists"],1,"Built-in workflows cover common actions with no code. Actions and the API handle advanced cases.");
+q(5,"What do project insights provide?",["Charts of project data, such as items by status over time","Code scanning results","Billing reports","Audit logs"],1,"Insights let you build charts from fields.");
+q(5,"Which settings area holds project actions such as changing visibility, closing or deleting the project?",["Danger Zone","Workflows","Fields","Insights"],1,"Destructive and visibility settings sit in the Danger Zone.");
+q(5,"What is a milestone used for?",["Grouping issues and pull requests toward a goal or due date and tracking progress","Setting repository permissions","Triggering workflows","Signing commits"],1,"Milestones track progress toward a target such as a release.");
+q(5,"What is a draft issue in a project?",["A lightweight item added to a project without creating a repository issue yet","A private issue","A closed issue","A PR from a fork"],1,"Draft issues are quick notes that can be converted to real issues later.");
+q(5,"Can one project contain items from multiple repositories?",["Yes: issues and PRs from any repositories you can access","No: only one repository","Only in Enterprise","Only draft issues"],1,"Projects are owned by a user or organization and span repos.");
+q(5,"What happened to Projects (classic)?",["It was retired in favour of the newer Projects experience","It is required for roadmaps","It only works on Enterprise","It replaced wikis"],1,"The new Projects experience replaced classic projects.");
+q(5,"What are labels used for?",["Categorising issues and pull requests, for example bug or enhancement","Setting permissions","Triggering Pages builds","Signing commits"],1,"Labels organise and filter work.");
+q(5,"How can you see project items grouped by a field such as Status in a table view?",["Use Group by on the view","Rename the repository","Use CODEOWNERS","Pin the project"],1,"Views support grouping, sorting, filtering and slicing.");
+q(5,"What are sub-issues?",["Child issues nested under a parent issue to break down work","Issues from forks","Archived issues","Issue templates"],1,"Sub-issues create hierarchy within issues.");
+q(5,"What is the maximum number of assignees on an issue?",["10","1","3","Unlimited"],1,"Issues and pull requests can have up to ten assignees.");
+
+/* Domain 6: Privacy, security, administration */
+q(6,"Which are supported two-factor authentication methods? (Select 3)",["Authenticator app (TOTP)","Security key or passkey","GitHub Mobile","Postal letter"],3,"GitHub also supports SMS, though app-based or hardware methods are preferred.");
+q(6,"What are 2FA recovery codes for?",["Regaining access if you lose your second factor, so store them securely","Signing commits","Cloning private repos","Resetting repo visibility"],1,"Keep recovery codes somewhere safe and offline.");
+q(6,"Where can an organization require 2FA for all members?",["Organization (or enterprise) authentication security settings","The wiki","Gist settings","Project insights"],1,"Owners can require two-factor authentication for all members.");
+q(6,"Which repository role lets contributors push changes but not manage repository settings?",["Write","Read","Triage","Admin"],1,"Write can push and manage issues/PRs; Admin manages settings.");
+q(6,"Which role can manage issues and pull requests without write access to the code?",["Triage","Read","Maintain","Admin"],1,"Triage suits community moderators.");
+q(6,"Which repository roles exist? (Select 3)",["Read","Triage","Maintain","Contribute"],3,"The roles are Read, Triage, Write, Maintain and Admin.");
+q(6,"Who can manage all aspects of an organization, including billing and members?",["Organization owner","Member","Outside collaborator","Moderator"],1,"Owners have full administrative control.");
+q(6,"What is an outside collaborator?",["A person who is not an org member but has access to specific repositories","A member with admin rights","A bot account","An enterprise owner"],1,"Outside collaborators have repo-level access only.");
+q(6,"What is the purpose of a team in an organization?",["Mirror your company structure, provide cascading access permissions and let you @mention a group","Host Pages sites","Store packages","Run workflows"],1,"Teams simplify permissions and notifications.");
+q(6,"Which permission lets a user add and remove members of a team?",["Team maintainer","Billing manager","Triage","Moderator"],1,"Team maintainers manage team membership and settings.");
+q(6,"What do an organization's base permissions control?",["The default access level members have to the organization's repositories","The billing plan","The Pages theme","The Copilot model"],1,"Base permissions apply to all members unless overridden.");
+q(6,"Which protections can branch protection rules enforce? (Select 2)",["Required pull request reviews","Required status checks","Automatic deletion of old issues","Disabling Markdown"],2,"Rules can also restrict force pushes and require signed commits or linear history.");
+q(6,"What do repository rulesets allow?",["Defining layered rules for branches and tags that can be enforced at repository or organization level","Only labelling issues","Editing Pages themes","Replacing forks"],1,"Rulesets are a flexible alternative or addition to branch protection rules.");
+q(6,"What does Dependabot do?",["Alerts you to vulnerable dependencies and can open pull requests to update them","Scans only for secrets","Runs Copilot","Builds containers"],1,"Dependabot alerts, security updates and version updates keep dependencies current.");
+q(6,"What does the dependency graph show?",["The packages and projects your repository depends on","Contributor statistics","Branch protection settings","Wiki history"],1,"It powers Dependabot alerts.");
+q(6,"What does secret scanning do?",["Detects credentials committed to a repository, and push protection can block them before they are pushed","Encrypts all files","Rotates passwords automatically","Blocks forks"],1,"Secret scanning finds known token patterns; push protection prevents leaks.");
+q(6,"Which tool does GitHub provide for code scanning?",["CodeQL","Dependabot","Copilot","GitHub Desktop"],1,"CodeQL analyses code for vulnerabilities. Other tools can upload results in SARIF format.");
+q(6,"Which are GitHub Advanced Security capabilities? (Select 2)",["Code scanning","Secret scanning","Wikis","Gists"],2,"Advanced Security covers code scanning, secret scanning and dependency review for private repositories.");
+q(6,"Where do you find open security alerts for a repository?",["The Security tab","The Wiki tab","Insights > Pulse","Packages"],1,"The Security tab lists Dependabot, code scanning and secret scanning alerts and advisories.");
+q(6,"What is SECURITY.md for?",["Explaining how to report vulnerabilities and which versions are supported","Storing secrets","Configuring Dependabot","Listing contributors"],1,"It sets out your security policy.");
+q(6,"What are repository security advisories used for?",["Privately discussing, fixing and disclosing vulnerabilities, and requesting a CVE","General chat about features","Managing sponsors","Labelling issues"],1,"Advisories let maintainers coordinate a fix before publishing details.");
+q(6,"You want to stop files in a .secrets folder from being committed by mistake. Which file helps most?",[".gitignore",".gitattributes","CODEOWNERS","LICENSE"],1,".gitignore helps, but it is client-side, so secret scanning and push protection add server-side protection.");
+q(6,"What does SAML single sign-on provide?",["Authentication through your identity provider so members sign in with corporate credentials","Encryption of commits","A replacement for personal access tokens","Package hosting"],1,"SAML SSO verifies identity against a known IdP.");
+q(6,"What does SCIM provide?",["Automated user provisioning and deprovisioning from an identity provider","Code scanning","Commit signing","Pages hosting"],1,"SCIM keeps GitHub accounts in sync with your IdP.");
+q(6,"What are Enterprise Managed Users?",["Accounts created and controlled by your identity provider, with restricted ability to collaborate outside the enterprise","Personal accounts with extra storage","Accounts that cannot use SSH","Bot accounts"],1,"EMUs are provisioned and managed centrally through SSO and SCIM.");
+q(6,"Which identity providers support team synchronization with GitHub?",["Microsoft Entra ID and Okta","Only LDAP","Only Google Workspace","Only OneLogin"],1,"Team sync maps IdP groups to GitHub teams.");
+q(6,"Which permission does team synchronization with Microsoft Entra ID (formerly Azure AD) require among its installation permissions?",["Read all users' full profiles","An Okta SSWS token","Deploy keys","Billing manager"],1,"An SSWS token belongs to Okta, not Entra ID.");
+q(6,"What does GitHub Connect enable?",["Sharing features and data between GitHub Enterprise Server and GitHub Enterprise Cloud or GitHub.com","Linking two Pages sites","Connecting gists","Connecting IDEs"],1,"Examples include unified search and contributions, and using GitHub.com actions.");
+q(6,"What is the audit log used for?",["Reviewing who did what in an organization or enterprise for security and compliance","Editing commits","Compiling code","Syncing teams"],1,"It records administrative and security-relevant events.");
+q(6,"What does a Verified badge on a commit mean?",["It was signed with a key associated with the committer's account","The code has no bugs","The author uses 2FA","The commit was merged"],1,"Signing proves the commit came from the claimed author.");
+q(6,"How can you keep your personal email out of commits made on GitHub?",["Enable Keep my email addresses private and use the noreply address","Use a gist","Disable commits","Use the wiki"],1,"GitHub provides an ID+username@users.noreply.github.com address.");
+
+/* Domain 7: Explore the GitHub community */
+q(7,"How do you contribute to a repository you do not have write access to?",["Fork it, push changes to your fork, and open a pull request to the upstream repository","Email your commits","Ask for admin rights","Edit main directly"],1,"Forking lets you propose changes without affecting the original repository.");
+q(7,"What is GitHub Sponsors?",["A way to financially support open source developers and projects","A marketplace for CI","A Copilot plan","A job board"],1,"Sponsors lets the community fund maintainers.");
+q(7,"What is InnerSource?",["Applying open source practices such as open collaboration across teams inside an organization","Publishing all code publicly","A private fork model","A license type"],1,"InnerSource uses open source methods with the audience limited to the organization.");
+q(7,"How do open source and InnerSource programs relate?",["They use the same practices; InnerSource limits participation to people within the organization","InnerSource accepts only contributions from the owning team","Open source never uses pull requests","They are unrelated"],1,"Both invite contributions from beyond the owning team. Open source widens that to the world.");
+q(7,"Your InnerSource program has been running for three months. Which metric best suggests it is healthy and improving?",["A rise in pull requests from other teams that fix bugs","A steady decline in new issues","Fewer contributors","Fewer pull requests overall"],1,"More outside contributions show engagement, though no single metric tells the whole story.");
+q(7,"Which license type requires derivative works to stay open under the same terms (copyleft)?",["GPL","MIT","Apache 2.0","BSD"],1,"MIT, Apache and BSD are permissive licenses.");
+q(7,"What does CONTRIBUTING.md provide?",["Guidelines for how to contribute to the project","The license text","A security contact","Build caches"],1,"GitHub links to it when someone opens an issue or pull request.");
+q(7,"What is the purpose of CODE_OF_CONDUCT.md?",["Defines expected behaviour in the community","Lists contributors","Configures workflows","Sets branch rules"],1,"It sets standards for participation.");
+q(7,"Which label commonly signals beginner-friendly issues?",["good first issue","wontfix","duplicate","invalid"],1,"It helps newcomers find approachable tasks.");
+q(7,"Which help you discover repositories? (Select 3)",["Topics and Explore","Search with filters such as language and stars","The Trending page","Email lists only"],3,"GitHub offers topics, search filters and trending lists.");
+q(7,"What is GitHub Skills?",["Hands-on interactive courses that run inside your own repository using GitHub Actions","A certification exam","A job board","A Copilot model"],1,"GitHub Skills teaches by doing, with an automated bot guiding you.");
+q(7,"Which program provides free tools to verified students?",["GitHub Education and the Student Developer Pack","GitHub Sponsors","GitHub Connect","Enterprise Server"],1,"Verified students can access GitHub Education benefits.");
+q(7,"What is the GitHub Marketplace?",["A place to discover and install apps, Actions and other tools that extend GitHub","A place to find sponsors","A package registry","A job board"],1,"Marketplace lists community and partner tools.");
+q(7,"How can you stay up to date with another user's public activity?",["Follow the user","Subscribe to their email","Fork their profile","Star their avatar"],1,"Following shows their activity in your feed.");
+q(7,"Which files help a maintainer set expectations for contributors? (Select 3)",["CONTRIBUTING.md","CODE_OF_CONDUCT.md","Issue and pull request templates","A bigger monitor"],3,"Community health files make it easier for people to contribute well.");
+
+
+/* ---------- Extra-hard scenario questions (only used when Extra hard is on) ---------- */
+hq(1,"You committed on a new local branch `fix-login` and ran `git push`, but Git says the branch has no upstream. What is the right fix?",["Run `git push --set-upstream origin fix-login` to publish and track it", "Run `git fetch origin main` so the remote creates the branch for you", "Run `git merge origin/fix-login` first to create the remote branch", "Run `git remote add origin` again with the branch name in the URL"],1,"A new local branch has no remote counterpart yet. `--set-upstream` (or `-u`) creates it on origin and links the two.");
+hq(1,"A teammate pulled and found a merge commit they did not expect. Which explanation is most accurate?",["`git pull` fetched new commits and merged them, creating a merge commit", "`git pull` always rebases, and the merge commit is the rebase marker left behind", "`git fetch` ran automatically and merged because the remote is named origin", "The staging area was merged into HEAD because `git add` was run twice"],1,"`git pull` = fetch + merge by default. If both sides have new commits, Git records a merge commit.");
+hq(1,"A script needs read-only access to the contents of one private repository. Which credential best follows least privilege?",["A fine-grained token limited to that repository with read-only Contents access", "A classic token with the repo scope, because it is simpler to rotate later", "A deploy key with write access enabled, because deploy keys are repository-scoped", "An SSH key on your account, because it works for every repository you reach"],1,"Fine-grained tokens can be scoped to chosen repositories and permissions. The others grant far more access than needed.");
+hq(1,"Which line will NOT render as a tick-able task list item in an issue comment?",["-[ ] Write tests","- [ ] Write tests","* [ ] Write tests","- [x] Write tests"],1,"A task list item needs a space between the list marker and the brackets, so `-[ ]` is treated as plain text.");
+hq(1,"You pushed commits only to an unmerged feature branch. Will they appear on your profile contribution graph?",["No: commits count only on the default branch (or once merged) with a linked email", "Yes: every pushed commit counts as soon as it reaches GitHub, on any branch", "Yes, but only if the repository is public and the commits are also signed", "No: commits never count unless they were created through the GitHub web editor"],1,"Contribution rules require the default branch (or a merge into it) and a verified email on your account.");
+hq(1,"A developer wants to get remote changes into local `main` but inspect them before integrating. What should they run first?",["`git fetch`, then inspect with `git log origin/main` or `git diff`","`git pull`, then `git reset --hard HEAD~1` if the changes look wrong","`git push --dry-run origin main` to preview the incoming commits","`git clone` the repository again into a new folder to compare"],1,"Fetch downloads without merging, so you can review before you merge or rebase.");
+hq(2,"An organization wants every new project to start with the same folders, workflows and issue forms, without inheriting old commit history. What is the best approach?",["Mark it as a template and create new repositories with Use this template", "Fork the repository for each project so history stays linked to the original", "Create a gist with the files and clone it into every new repository", "Add the files to a wiki and ask each team to copy them across manually"],1,"Templates generate a fresh repository with the same structure but no copied history.");
+hq(2,"Which file in an organization's `.github` repository can act as a default for repositories that do not have their own?",["CONTRIBUTING.md",".gitignore","CODEOWNERS","devcontainer.json"],1,"Default community health files include CONTRIBUTING, CODE_OF_CONDUCT, SECURITY and SUPPORT. The others are per-repository files.");
+hq(2,"`.gitignore` contains `*.log`, yet the already-committed `debug.log` still shows as modified. Why?",["`.gitignore` only affects untracked files; remove it from the index with `git rm --cached`", "The pattern needs a leading slash to match files that sit in the repository root", "`.gitignore` is only read by Git when the repository has been made public on GitHub", "Log files can never be ignored because Git treats every .log file as a binary file"],1,"Ignore rules do not apply to files Git already tracks.");
+hq(3,"A pull request description says `Closes #8`, but the PR targets the `release` branch, which is not the default branch. What happens when it merges?",["Issue 8 stays open, because closing keywords only work for merges into the default branch", "Issue 8 closes immediately, because the keyword works for any base branch at all", "Issue 8 closes only after a reviewer comments that the closing keyword is approved", "GitHub opens a new issue 9 to track the release merge and closes issue 8 later"],1,"Closing keywords link and close issues only when the PR is merged into the default branch.");
+hq(3,"Branch protection requires an approving review. Which statement about the pull request author is correct?",["An author cannot approve their own pull request, so someone else must approve", "The author's approval counts, because they are the one who pushed the commits", "The author's review is skipped automatically if they are also listed as a code owner", "Branch protection switches itself off for authors with write access to the branch"],1,"Required approvals must come from someone other than the PR author.");
+hq(3,"You want your team asked for review automatically and unable to merge changes in `/billing` without them. Which combination achieves this?",["A CODEOWNERS entry for the path plus a rule requiring code owner review", "A CODEOWNERS entry on its own, because it blocks merging by default everywhere", "An issue template that lists the whole team as the default assignees", "A saved reply that mentions the team on every new pull request in the repo"],1,"CODEOWNERS requests reviews; branch protection or rulesets make code owner approval mandatory.");
+hq(3,"A project site is published from the `docs` folder of repository `shop` owned by user `ana`. What is its default URL?",["https://ana.github.io/shop/","https://ana.github.io/","https://shop.github.io/ana/","https://github.com/ana/shop/pages"],1,"Project sites are served at https://<owner>.github.io/<repository>/.");
+hq(4,"A workflow must run every night and also be runnable by hand from the Actions tab. Which `on:` configuration does this?",["`schedule` with a cron expression plus `workflow_dispatch`", "`push` with a cron filter plus the `workflow_call` event", "A top-level `cron` key plus a top-level `manual` key", "`schedule` plus `repository_dispatch`, which has no button in the UI"],1,"`schedule` handles the timing; `workflow_dispatch` adds the manual Run workflow button.");
+hq(4,"A job needs a value produced by another job in the same workflow. What must you configure?",["Use `needs` in the dependent job and pass the value through job outputs", "Place both jobs in one step list so they automatically share the same variables", "Reference `secrets.OUTPUT` in the second job after the first job writes to it", "Add `if: always()` to the first job so its values carry over to later jobs"],1,"Jobs run in isolation. `needs` orders them and outputs carry data between them.");
+hq(4,"Which statement about GitHub Copilot Business is most accurate?",["Business seats do not have their prompts or suggestions used to train the models", "Business seats have prompts retained indefinitely to improve public models", "Copilot Business only works inside public repositories on github.com", "Admins on Business cannot restrict which files Copilot is allowed to read"],1,"Business and Enterprise plans exclude your data from model training and support content exclusion.");
+hq(4,"A codespace was stopped 10 days ago with default retention and holds uncommitted changes. If you do nothing, what happens?",["It is deleted after 30 idle days, taking any uncommitted changes with it", "It is deleted after only 7 days, because stopped codespaces expire every week", "It is archived indefinitely and restored on demand when you reopen it", "Uncommitted changes sync to the repository automatically before the deletion"],1,"Unused stopped codespaces are removed at the end of the retention period, taking unsaved work with them.");
+hq(5,"A team wants a project view showing items on a timeline with start and target dates. Which option fits best?",["The Roadmap layout using date or iteration fields","The Board layout grouped by a single select field","The Table layout sorted by label","An Insights chart of closed items per week"],1,"Roadmap places items on a timeline using date and iteration fields.");
+hq(5,"Which is the best way to track work in repeating two-week blocks across several repositories?",["An iteration field in an organization project with a two-week duration", "A milestone in each repository with the same due date every two weeks", "A single select field named Sprint with manually maintained options", "A label named sprint applied to every issue in every repository"],1,"Iteration fields model repeating time blocks and work across repositories.");
+hq(5,"A project should add new issues from a repository and mark items Done when their issues close. What is the simplest approach?",["Enable the built-in workflows (Auto-add and Item closed)", "Write a custom GitHub App that polls the API every minute for changes", "Run a cron script that you keep stored inside a public gist", "Use a milestone configured with an automatic closing date"],1,"Built-in workflows cover these common automations without code.");
+hq(6,"A token was pushed to a public repository and a secret scanning alert opened. What is the best first response?",["Revoke or rotate the credential straight away, then clean up the code", "Delete the commit; once it is removed the leaked secret is safe again", "Close the alert as a false positive after making the repository private", "Wait for Dependabot to rotate the credential on your behalf"],1,"Assume any exposed secret is compromised. Revoking it comes first.");
+hq(6,"A contractor needs write access to one private repository without joining your organization. What is the most appropriate setup?",["Invite them as an outside collaborator on that repository with Write", "Add them as an organization member with the owner role for simplicity", "Share a classic personal access token from a shared service account", "Change the repository to internal visibility so they can reach it"],1,"Outside collaborators get repository-level access only.");
+hq(6,"Which action can a user in an Enterprise Managed Users enterprise NOT do?",["Create public content or collaborate outside the enterprise", "Sign in to GitHub through the company's identity provider", "Be placed on teams that are synced from IdP groups and roles", "Use repositories that are marked internal to the enterprise"],1,"Managed users are restricted to the enterprise and cannot create public content.");
+hq(6,"An organization wants pull requests for outdated packages, even when they are not vulnerable. Which feature provides that?",["Dependabot version updates configured in dependabot.yml", "Dependabot alerts that are enabled in the repository Security tab", "Dependabot security updates, which only fix known vulnerabilities", "Code scanning default setup, which analyses code with CodeQL"],1,"Version updates keep dependencies current. Alerts and security updates react to vulnerabilities.");
+hq(6,"Which prerequisite must be in place before you can enable team synchronization with Microsoft Entra ID?",["SAML single sign-on enabled for the organization or enterprise", "SCIM provisioning that is already configured with Okta", "GitHub Connect enabled between two enterprise instances", "Enterprise Managed Users as the only supported account type"],1,"Team sync requires SAML SSO. Okta uses SCIM and an SSWS token, and EMU is not required.");
+hq(7,"A repository has no LICENSE file. A developer forks it and wants to reuse the code commercially. What is the safest conclusion?",["Ask the owner for a license, because default copyright still applies", "Forking grants an implicit MIT license to anyone who forks the repo", "Public repositories are in the public domain unless stated otherwise", "GitHub's terms allow commercial reuse of any public repository's code"],1,"Without a license, all rights are reserved. GitHub's terms only allow viewing and forking on the platform.");
+hq(7,"A maintainer wants newcomers to find manageable tasks and know how to behave. Which pair helps most?",["A `good first issue` label with CONTRIBUTING.md and CODE_OF_CONDUCT.md", "A `wontfix` label together with a LICENSE file and nothing else", "A pinned discussion with the issues feature switched off entirely", "Branch protection rules together with a published security policy"],1,"Labels guide people to starter tasks, and community files set expectations.");
+
+const SHORT={"0": "Each contributor has a full local copy with history","1": "Git is the VCS; GitHub hosts Git repositories","3": "Starts a new empty repository","5": "Saves staged changes locally","7": "fetch only downloads; pull downloads then merges","8": "A movable pointer for working on changes in isolation","9": "A named link to another repo copy","14": "Combines two branches","15": "Two branches changed the same lines","16": "Branch, commit, open a PR, review, then merge","17": "A terminal tool (gh) for GitHub","19": "Passwordless, secure Git authentication","20": "An SSH key limited to one repository","21": "A PAT or SSH key","22": "It can be scoped to chosen repos and permissions","24": "Enterprise Cloud and Server","25": "Unlimited public and private repos","26": "A GUI app for Git and GitHub","27": "Triage notifications; review PRs","31": "Fence it with three backticks","33": "It opens a menu of shortcuts","34": "Drag and drop or paste it","35": "That user gets notified","36": "Links to issue/PR 45","37": "Embed HTML inline","38": "A repo named your username","39": "Opening an issue","40": "Unlinked email or wrong branch","41": "On the main repo page","43": "Copies the structure without history","44": "A release is built on a tag","45": "Marking a release commit","46": "A package and image host","47": "Stars bookmark; watching sets notifications","50": "Leaves listed files untracked","51": "Others may not reuse the code","53": "It becomes read-only","54": "Help people find it","56": "GitHub redirects old links","57": "Add file > Upload files","58": "It is the default PR base branch","60": "A repo named for your username","61": "Issues track work; discussions are conversation; PRs review code","62": ".github/ISSUE_TEMPLATE","63": "YAML in ISSUE_TEMPLATE","64": "Add a template or issue form","66": "Use the Development sidebar","68": "A PR not ready for review","70": "Combines the PR into one commit","72": "A comment with proposed code","73": "pull_request_template.md","74": "Requests review from owners","75": "Base receives; compare has changes","76": "Yes, push to the branch","78": "Convert it to an issue","79": "The inbox","80": "Participating, @mentions","81": "Unlisted, but URL is open","82": "Clone it and fork it","83": "Docs that are a Git repo","86": "Reusable comment text","87": "CI/CD and automation","89": "Workflows contain jobs; jobs contain steps","91": "A server that runs jobs","92": "You control the hardware and network","93": "An encrypted secret","94": "Runs a shared action","95": "Docker, JS, composite","96": "An AI coding assistant","98": "Type, then press Tab","99": "Explain code and fix bugs","100": "Works in the cloud and opens a PR","101": "Business, Enterprise","103": "Block public matches","104": "A cloud dev setup","105": "devcontainer.json","106": "Deleted after 30 days idle","108": "Editing stops offline","109": "Press the . key","110": "No terminal to run code","114": "Repeating blocks of time","116": "Charts of project data","118": "Grouping work toward a goal","119": "A quick draft item","120": "Yes, from many repos","121": "It was retired and replaced","122": "Sorting issues and PRs","124": "Nested child issues","127": "Regaining account access","128": "Org auth settings","133": "Non-member with repo access","134": "Mirror org structure","136": "Default member access","138": "Layered branch/tag rules","139": "Flags risky dependencies","140": "The packages you depend on","141": "Finds committed credentials","145": "How to report a flaw","146": "Private fix and disclosure","148": "Sign in through your identity provider","149": "User provisioning","150": "Accounts your IdP controls","151": "Entra ID and Okta","152": "Read all user profiles","153": "Links Server to Cloud","154": "Shows who did what","155": "Signed with a known key","156": "Use noreply email","157": "Fork, push, open a PR","158": "Funding open source","159": "Open source methods, in-house","160": "Same practices; InnerSource is limited to the organization","161": "More bug-fix PRs from others","163": "How to contribute","164": "Expected behaviour","167": "Hands-on repo courses","168": "GitHub Education","169": "An app and tool catalog"};
+
+/* ---------- Domain info ---------- */
+const DOM={
+ 1:{n:"Understand Git and GitHub basics",w:"25–30%",k:18},
+ 2:{n:"Work with GitHub repositories",w:"10–15%",k:9},
+ 3:{n:"Collaborate using GitHub",w:"10–15%",k:9},
+ 4:{n:"Apply modern development practices",w:"10–15%",k:9},
+ 5:{n:"Manage projects with GitHub",w:"5–10%",k:5},
+ 6:{n:"Understand privacy, security and administration",w:"10–15%",k:9},
+ 7:{n:"Explore the GitHub community",w:"5–10%",k:6}
+};
+const EXAM_MIN=100,EXAM_MIN_HARD=75;
+let OPT={bal:true,xh:false};
+try{const o=JSON.parse(localStorage.getItem("gh900-opts")||"null");if(o)OPT=Object.assign(OPT,o);}catch(e){}
+function saveOpt(){try{localStorage.setItem("gh900-opts",JSON.stringify(OPT));}catch(e){}}
+</script>
+
+<script>
+/* ---------- App ---------- */
+const $app=document.getElementById('app');
+let S={screen:'home'};
+let tick=null;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function byDomain(d,xh){const r=[];BANK.forEach((x,i)=>{if(x.d===d&&(!x.h||xh))r.push(i);});return r;}
+function optText(id,orig){const b=BANK[id];return(S.bal&&orig===0&&b.n===1&&SHORT[id])?SHORT[id]:b.o[orig];}
+
+function startQuiz(mode,domain){
+  let ids=[];
+  const xh=OPT.xh;
+  if(mode==='exam'){
+    for(const d in DOM){
+      const k=DOM[d].k,all=byDomain(+d,xh);
+      const hard=shuffle(all.filter(i=>BANK[i].h)),norm=shuffle(all.filter(i=>!BANK[i].h));
+      const hn=xh?Math.min(hard.length,Math.ceil(k/2)):0;
+      ids=ids.concat(hard.slice(0,hn),norm.slice(0,k-hn));
+    }
+    ids=shuffle(ids);
+  }
+  else if(mode==='domain'){ids=shuffle(byDomain(domain,xh));}
+  else {ids=shuffle(BANK.map((x,i)=>i).filter(i=>!BANK[i].h||xh));}
+  const perms={};
+  ids.forEach(id=>{perms[id]=shuffle(BANK[id].o.map((_,i)=>i));});
+  S={screen:'quiz',mode:mode,domain:domain||0,ids:ids,perms:perms,ans:{},flags:{},checked:{},cur:0,
+     bal:OPT.bal,xh:xh,mins:xh?EXAM_MIN_HARD:EXAM_MIN,
+     endAt:mode==='exam'?Date.now()+(xh?EXAM_MIN_HARD:EXAM_MIN)*60000:0,doneAt:0,confirm:false};
+  render();
+}
+
+function selected(id){return S.ans[id]||[];}
+function isCorrect(id){
+  const b=BANK[id],sel=selected(id).map(p=>S.perms[id][p]);
+  if(sel.length!==b.n)return false;
+  return sel.every(o=>o<b.n);
+}
+function toggle(id,pos){
+  if(S.checked[id]||S.screen!=='quiz')return;
+  const b=BANK[id];let sel=selected(id).slice();
+  const at=sel.indexOf(pos);
+  if(b.n===1){sel=[pos];}
+  else if(at>=0){sel.splice(at,1);}
+  else{sel.push(pos);}
+  S.ans[id]=sel;render();
+}
+
+function finish(){
+  if(tick){clearInterval(tick);tick=null;}
+  S.screen='results';S.doneAt=Date.now();S.confirm=false;
+  try{
+    const r=score();
+    const h=JSON.parse(localStorage.getItem('gh900-history')||'[]');
+    h.unshift({t:Date.now(),m:S.mode,p:r.pct,c:r.correct,n:r.total});
+    localStorage.setItem('gh900-history',JSON.stringify(h.slice(0,8)));
+  }catch(e){}
+  render();window.scrollTo(0,0);
+}
+
+function score(){
+  const per={};for(const d in DOM)per[d]={c:0,t:0};
+  let c=0;
+  S.ids.forEach(id=>{const d=BANK[id].d;per[d].t++;if(isCorrect(id)){per[d].c++;c++;}});
+  const total=S.ids.length;
+  return{correct:c,total:total,pct:total?Math.round(c/total*100):0,per:per};
+}
+
+function tickTimer(){
+  const el=document.getElementById('timer');if(!el||!S.endAt)return;
+  const left=Math.max(0,S.endAt-Date.now());
+  const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.classList.toggle('low',left<10*60000);
+  if(left<=0)finish();
+}
+
+function render(){
+  if(S.screen==='home')renderHome();
+  else if(S.screen==='quiz')renderQuiz();
+  else renderResults();
+  if(S.screen==='quiz'&&S.endAt&&!tick){tick=setInterval(tickTimer,1000);}
+  if(S.screen==='quiz')tickTimer();
+}
+
+function renderHome(){
+  let hist=[];try{hist=JSON.parse(localStorage.getItem('gh900-history')||'[]');}catch(e){}
+  const counts={};BANK.forEach(x=>{if(!x.h||OPT.xh)counts[x.d]=(counts[x.d]||0)+1;});
+  let rows='',btns='';
+  for(const d in DOM){
+    rows+='<tr><td>'+d+'</td><td>'+esc(DOM[d].n)+'</td><td>'+DOM[d].w+'</td><td>'+DOM[d].k+'</td><td>'+counts[d]+'</td></tr>';
+    btns+='<button class="btn ghost" data-act="domain" data-d="'+d+'">D'+d+' · '+esc(DOM[d].n)+'</button>';
+  }
+  const hh=hist.length?'<h2>Recent attempts</h2><div class="card"><table><tr><th>When</th><th>Mode</th><th>Score</th></tr>'+hist.map(h=>'<tr><td>'+new Date(h.t).toLocaleString()+'</td><td>'+esc(h.m)+'</td><td>'+h.c+'/'+h.n+' ('+h.p+'%)</td></tr>').join('')+'</table></div>':'';
+  $app.innerHTML=
+   '<h1>GitHub Foundations (GH-900) practice exam</h1>'+
+   '<p class="sub">'+BANK.filter(x=>!x.h).length+' original practice questions plus '+BANK.filter(x=>x.h).length+' extra-hard scenario questions across the seven official domains. Unofficial and not affiliated with GitHub or Microsoft.</p>'+
+   '<div class="card" style="margin-bottom:12px"><label class="row" style="cursor:pointer;margin-bottom:10px"><input type="checkbox" data-act="tog" data-k="bal"'+(OPT.bal?' checked':'')+'><span><strong>Balanced answer lengths</strong><br><span class="sub" style="margin:0;font-size:14px">Correct answers are usually the longest option. Turn this on to shorten them so length is not a giveaway.</span></span></label>'+
+   '<label class="row" style="cursor:pointer"><input type="checkbox" data-act="tog" data-k="xh"'+(OPT.xh?' checked':'')+'><span><strong>Extra hard</strong><br><span class="sub" style="margin:0;font-size:14px">Adds tricky scenario questions (about half of each domain in the mock exam), hides domain labels during the exam, cuts the time to '+EXAM_MIN_HARD+' minutes and raises the target to 80%.</span></span></label></div>'+
+   '<div class="grid g3">'+
+    '<div class="card"><h3 style="margin-top:0">Full mock exam</h3><p>'+Object.values(DOM).reduce((a,x)=>a+x.k,0)+' questions drawn by domain weight, '+(OPT.xh?EXAM_MIN_HARD:EXAM_MIN)+' minutes, answers revealed at the end.</p><button class="btn" data-act="exam">Start exam</button></div>'+
+    '<div class="card"><h3 style="margin-top:0">Practice everything</h3><p>All '+BANK.filter(x=>!x.h||OPT.xh).length+' questions, shuffled, with instant feedback and explanations. No timer.</p><button class="btn ghost" data-act="all">Start practice</button></div>'+
+    '<div class="card"><h3 style="margin-top:0">Your weak spots</h3><p>Your Microsoft practice assessment (15 Dec, 64%) scored lowest in sections 5 (40%), 4 (50%) and 1 (56%). Assuming sections match domains:</p><div class="row"><button class="btn ghost" data-act="domain" data-d="5">D5</button><button class="btn ghost" data-act="domain" data-d="4">D4</button><button class="btn ghost" data-act="domain" data-d="1">D1</button></div></div>'+
+   '</div>'+
+   '<h2>Practise one domain</h2><div class="row">'+btns+'</div>'+
+   '<h2>Exam blueprint</h2><div class="card"><table><tr><th>#</th><th>Domain</th><th>Official weight</th><th>In mock exam</th><th>In bank</th></tr>'+rows+'</table></div>'+
+   hh+
+   '<p class="note" style="margin-top:20px">Scoring: each question is all-or-nothing. The real exam reports a scaled score (700 to pass) and its exact question count and format are not published, so treat roughly 75–80% here as a comfortable target. Question coverage is based on a third-party course outline and the official skills measured.</p>';
+}
+
+function renderQuiz(){
+  const id=S.ids[S.cur],b=BANK[id],perm=S.perms[id],sel=selected(id);
+  const exam=S.mode==='exam',locked=!!S.checked[id];
+  const answered=S.ids.filter(i=>selected(i).length).length;
+  let opts='';
+  perm.forEach((orig,pos)=>{
+    const on=sel.indexOf(pos)>=0;
+    let cls='opt'+(on?' sel':'');
+    if(locked){cls+=' locked';if(orig<b.n)cls+=' right';else if(on)cls+=' wrong';}
+    opts+='<label class="'+cls+'" data-act="opt" data-p="'+pos+'"><input type="'+(b.n>1?'checkbox':'radio')+'" '+(on?'checked ':'')+(locked?'disabled ':'')+'tabindex="-1"><span>'+fmt(optText(id,orig))+'</span></label>';
+  });
+  let nav='';
+  S.ids.forEach((i,k)=>{
+    let c=(k===S.cur?' cur':'')+(S.flags[i]?' flag':'');
+    if(!exam&&S.checked[i])c+=isCorrect(i)?' ok':' no';else if(selected(i).length)c+=' done';
+    nav+='<button class="'+c.trim()+'" data-act="go" data-k="'+k+'" aria-label="Question '+(k+1)+'">'+(k+1)+'</button>';
+  });
+  const title=exam?(S.xh?'Extra-hard mock exam':'Mock exam'):(S.mode==='domain'?'Domain '+S.domain+': '+DOM[S.domain].n:'Practice: all questions');
+  let fb='';
+  if(locked){
+    fb='<div class="explain"><strong>'+(isCorrect(id)?'Correct.':'Not quite.')+'</strong> '+fmt(b.e)+'</div>';
+  }
+  const confirm=S.confirm?'<div class="card" style="margin-bottom:14px;border-color:var(--warn)"><strong>Finish now?</strong> You have answered '+answered+' of '+S.ids.length+' questions'+(Object.keys(S.flags).filter(k=>S.flags[k]).length?' and flagged '+Object.keys(S.flags).filter(k=>S.flags[k]).length:'')+'.<div class="row" style="margin-top:10px"><button class="btn danger" data-act="finish">Yes, see my results</button><button class="btn ghost" data-act="cancel">Keep going</button></div></div>':'';
+  $app.innerHTML=
+   '<div class="top"><div class="row"><strong>'+esc(title)+'</strong><span class="tag">'+(S.cur+1)+' / '+S.ids.length+'</span>'+(exam?'<span class="sp"></span><span class="timer" id="timer">--:--</span>':'<span class="sp"></span>')+'<button class="btn ghost" data-act="home">Exit</button><button class="btn" data-act="confirm">Finish</button></div></div>'+
+   confirm+
+   '<div class="layout"><div class="card">'+
+    '<div class="row">'+(S.xh&&exam?'':'<span class="tag">Domain '+b.d+' · '+esc(DOM[b.d].n)+'</span>')+(S.xh&&b.h?'<span class="tag">Hard</span>':'')+(b.n>1?'<span class="tag">Select '+b.n+'</span>':'')+'<span class="sp"></span><button class="btn ghost" data-act="flag">'+(S.flags[id]?'Unflag':'Flag for review')+'</button></div>'+
+    '<div class="qtext">'+fmt(b.t)+'</div>'+opts+fb+
+    '<div class="row" style="margin-top:16px"><button class="btn ghost" data-act="prev"'+(S.cur===0?' disabled':'')+'>Previous</button>'+
+    (!exam&&!locked?'<button class="btn" data-act="check"'+(sel.length?'':' disabled')+'>Check answer</button>':'')+
+    '<span class="sp"></span><button class="btn ghost" data-act="next"'+(S.cur===S.ids.length-1?' disabled':'')+'>Next</button></div>'+
+   '</div>'+
+   '<div class="card"><div style="font-weight:600;margin-bottom:8px">Questions</div><div class="nav">'+nav+'</div><p class="sub" style="font-size:13px;margin:10px 0 0">'+answered+' answered'+(exam?'. Underline = flagged.':'.')+'</p></div></div>';
+}
+
+function renderResults(){
+  const r=score();
+  const mins=S.mode==='exam'?Math.max(1,Math.round((S.doneAt-(S.endAt-S.mins*60000))/60000)):0;
+  const bar=S.xh?80:75;
+  const good=r.pct>=bar;
+  let doms='';
+  for(const d in DOM){
+    const p=r.per[d];if(!p.t)continue;
+    const pc=Math.round(p.c/p.t*100);
+    doms+='<tr><td>D'+d+'</td><td>'+esc(DOM[d].n)+'</td><td>'+p.c+'/'+p.t+'</td><td style="width:35%"><div class="bar '+(pc>=75?'good':(pc<60?'low':''))+'"><i style="width:'+pc+'%"></i></div></td><td>'+pc+'%</td></tr>';
+  }
+  const filt=S.filter||'all';
+  let rev='';
+  S.ids.forEach((id,k)=>{
+    const b=BANK[id],ok=isCorrect(id),sel=selected(id).map(p=>S.perms[id][p]);
+    if(filt==='wrong'&&ok)return;
+    if(filt==='flag'&&!S.flags[id])return;
+    let o='';
+    S.perms[id].forEach((orig,pos)=>{
+      const on=sel.indexOf(orig)>=0;
+      let cls='opt locked';
+      if(orig<b.n)cls+=' right';else if(on)cls+=' wrong';
+      o+='<div class="'+cls+'"><span>'+(orig<b.n?'✓':(on?'✗':'·'))+'</span><span>'+fmt(optText(id,orig))+(on?' <em>(your answer)</em>':'')+'</span></div>';
+    });
+    rev+='<div class="card rev"><div class="row"><span class="pill '+(ok?'ok':'no')+'">'+(ok?'Correct':(sel.length?'Incorrect':'Unanswered'))+'</span><span class="tag">Q'+(k+1)+' · Domain '+b.d+'</span>'+(S.flags[id]?'<span class="tag">Flagged</span>':'')+'</div><div class="qtext">'+fmt(b.t)+'</div>'+o+'<div class="explain">'+fmt(b.e)+'</div></div>';
+  });
+  const weak=Object.keys(DOM).filter(d=>r.per[d].t&&r.per[d].c/r.per[d].t<0.7).map(d=>'D'+d);
+  $app.innerHTML=
+   '<h1>Results</h1>'+(S.xh||S.bal?'<p class="sub">'+(S.xh?'Extra hard':'')+(S.xh&&S.bal?' · ':'')+(S.bal?'Balanced answer lengths':'')+'</p>':'')+
+   '<div class="card"><div class="row" style="gap:28px"><div><div class="big" style="color:'+(good?'var(--ok)':'var(--bad)')+'">'+r.pct+'%</div><div class="sub" style="margin:4px 0 0">'+r.correct+' of '+r.total+' correct'+(mins?' · '+mins+' min':'')+'</div></div>'+
+   '<div style="flex:1;min-width:220px">'+(good?'<strong>Strong result.</strong> You are above the '+bar+'% target.':'<strong>Keep practising.</strong> Aim for about '+bar+'%+ across several attempts before booking.')+(weak.length?'<br>Focus next on: '+weak.join(', ')+'.':'')+'</div></div></div>'+
+   '<h2>By domain</h2><div class="card"><table>'+doms+'</table></div>'+
+   '<h2>Review</h2><div class="row" style="margin-bottom:12px"><button class="btn '+(filt==='all'?'':'ghost')+'" data-act="filt" data-f="all">All</button><button class="btn '+(filt==='wrong'?'':'ghost')+'" data-act="filt" data-f="wrong">Wrong or unanswered</button><button class="btn '+(filt==='flag'?'':'ghost')+'" data-act="filt" data-f="flag">Flagged</button><span class="sp"></span><button class="btn" data-act="home">Back to start</button></div>'+
+   (rev||'<p class="sub">Nothing to show for this filter.</p>');
+}
+
+/* ---------- Events ---------- */
+$app.addEventListener('click',function(e){
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.getAttribute('data-act');
+  if(a==='tog'){OPT[t.getAttribute('data-k')]=t.checked;saveOpt();render();return;}
+  if(a==='opt'){e.preventDefault();toggle(S.ids[S.cur],+t.getAttribute('data-p'));return;}
+  if(a==='exam')startQuiz('exam');
+  else if(a==='all')startQuiz('all');
+  else if(a==='domain')startQuiz('domain',+t.getAttribute('data-d'));
+  else if(a==='home'){if(tick){clearInterval(tick);tick=null;}S={screen:'home'};render();}
+  else if(a==='go'){S.cur=+t.getAttribute('data-k');render();}
+  else if(a==='prev'){if(S.cur>0){S.cur--;render();}}
+  else if(a==='next'){if(S.cur<S.ids.length-1){S.cur++;render();}}
+  else if(a==='flag'){const id=S.ids[S.cur];S.flags[id]=!S.flags[id];render();}
+  else if(a==='check'){S.checked[S.ids[S.cur]]=true;render();}
+  else if(a==='confirm'){S.confirm=true;render();window.scrollTo(0,0);}
+  else if(a==='cancel'){S.confirm=false;render();}
+  else if(a==='finish')finish();
+  else if(a==='filt'){S.filter=t.getAttribute('data-f');render();}
+});
+document.addEventListener('keydown',function(e){
+  if(S.screen!=='quiz')return;
+  if(e.key==='ArrowRight'&&S.cur<S.ids.length-1){S.cur++;render();}
+  if(e.key==='ArrowLeft'&&S.cur>0){S.cur--;render();}
+});
+
+/* ---------- Boot (keeps state across page reloads from new versions) ---------- */
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return S;});
+function boot(d){if(d&&d.screen){S=d;}render();}
+if(hot&&hot.ready)hot.ready(boot);else boot({});
+</script>
+</body>
+</html>
